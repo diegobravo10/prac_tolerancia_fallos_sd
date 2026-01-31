@@ -1,0 +1,107 @@
+version: "3.9"
+
+services:
+
+  # =========================
+  # DATABASES
+  # =========================
+
+  pg_inventory:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: inventory_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  pg_reservation:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: reservation_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+
+  # =========================
+  # MICROSERVICES
+  # =========================
+
+  inventory-service:
+    build:
+      context: .
+      dockerfile: inventory-service/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@pg_inventory:5432/inventory_db
+    depends_on:
+      pg_inventory:
+        condition: service_healthy
+    ports:
+      - "8002:8000"
+    restart: unless-stopped
+
+
+  reservation-service:
+    build:
+      context: .
+      dockerfile: reservation-service/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@pg_reservation:5432/reservation_db
+      INVENTORY_URL: http://inventory-service:8000
+      PAYMENT_URL: http://payment-service:8000
+      NOTIFICATION_URL: http://notification-service:8000
+    depends_on:
+      pg_reservation:
+        condition: service_healthy
+      inventory-service:
+        condition: service_started
+    ports:
+      - "8001:8000"
+    restart: unless-stopped
+
+
+  payment-service:
+    build:
+      context: .
+      dockerfile: payment-service/Dockerfile
+    ports:
+      - "8003:8000"
+    restart: unless-stopped
+
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: notification-service/Dockerfile
+    ports:
+      - "8004:8000"
+    restart: unless-stopped
+
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    environment:
+      RESERVATION_URL: http://reservation-service:8000
+      RATE_LIMIT_RPS: "30"
+    depends_on:
+      reservation-service:
+        condition: service_started
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
