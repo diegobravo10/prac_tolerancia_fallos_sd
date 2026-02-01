@@ -23,12 +23,12 @@ async def reserve_seat(session: AsyncSession, event_id: str, seat_number: int, r
     res = await session.execute(q)
     seat = res.scalar_one_or_none()
     if not seat:
-        return False, "Seat not found"
+        return False, "Asiento no encontrado"
 
     if seat.is_reserved:
-        return False, "Seat already reserved"
+        return False, "Asiento ya reservado"
 
     seat.is_reserved = True
     seat.reserved_by = reservation_id
     await session.commit()
-    return True, "Seat reserved"
+    return True, "Asiento reservado"

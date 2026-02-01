@@ -35,11 +35,11 @@ async def purchase(session: AsyncSession, event_id: str, seat_number: int, email
                 )
             data = r.json()
             if not data.get("ok"):
-                return False, reservation_id, "REJECTED", [data.get("message", "Inventory rejected")]
+                return False, reservation_id, "RECHAZADO", [data.get("message", "Inventario rechazó la reserva")]
         except CircuitOpen:
-            return False, reservation_id, "REJECTED", ["Inventory circuit open (fallback: reject fast)"]
+            return False, reservation_id, "RECHAZADO", ["Circuito de inventario abierto (rechazo rápido)"]
         except Exception as e:
-            return False, reservation_id, "REJECTED", [f"Inventory unavailable: {type(e).__name__}"]
+            return False, reservation_id, "RECHAZADO", [f"Inventario no disponible: {type(e).__name__}"]
 
         # 2) Pago (si tarda 20s → timeout + retry + circuit)
         payment_ok = True
@@ -55,13 +55,13 @@ async def purchase(session: AsyncSession, event_id: str, seat_number: int, email
                 payment_ok = False
         except CircuitOpen:
             payment_ok = False
-            notes.append("Payment circuit open (fallback: fail fast)")
+            notes.append("Circuito de pago abierto (fallo rápido)")
         except Exception as e:
             payment_ok = False
-            notes.append(f"Payment failed/timeout: {type(e).__name__}")
+            notes.append(f"Pago fallido/tiempo de espera: {type(e).__name__}")
 
         # 3) Persistir reserva (si pago falla, guardas estado PAYMENT_FAILED)
-        status = "CONFIRMED" if payment_ok else "PAYMENT_FAILED"
+        status = "CONFIRMADO" if payment_ok else "PAGO_FALLIDO"
         session.add(Reservation(
             reservation_id=reservation_id,
             event_id=event_id,
@@ -81,7 +81,7 @@ async def purchase(session: AsyncSession, event_id: str, seat_number: int, email
                 json={"email": email, "subject": "Tu reserva", "body": f"Reserva {reservation_id} - {status}"},
             )
         except Exception:
-            notes.append("Notification failed (non-critical)")
+            notes.append("Notificación fallida (no crítica)")
 
         return True, reservation_id, status, notes
 

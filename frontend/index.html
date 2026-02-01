@@ -1,51 +1,96 @@
 <!doctype html>
-<html>
+<html lang="es">
 <head>
   <meta charset="utf-8"/>
   <title>Ticketing Lab - Resilience</title>
   <link rel="stylesheet" href="styles.css"/>
 </head>
 <body>
-  <h1>🎟️ Ticketing Lab (FastAPI)</h1>
 
-  <section class="card">
-    <h2>Compra</h2>
-    <label>Event ID <input id="eventId" value="EVT-1"/></label>
-    <label>Seat # <input id="seatNumber" type="number" value="1"/></label>
-    <label>Email <input id="email" value="test@mail.com"/></label>
-    <label>Amount <input id="amount" type="number" value="10"/></label>
-    <button id="btnPurchase">Comprar</button>
-    <pre id="outPurchase"></pre>
-  </section>
+  <header>
+    <h1>🎟️ Ticketing Lab</h1>
+    <p>Simulación de resiliencia con FastAPI</p>
+  </header>
 
-  <section class="card">
-    <h2>Consulta Reserva</h2>
-    <label>Reservation ID <input id="reservationId"/></label>
-    <button id="btnGet">Consultar</button>
-    <pre id="outGet"></pre>
-  </section>
+  <main class="grid">
 
-  <section class="card">
-    <h2>Chaos Controls</h2>
+    <!-- COMPRA -->
+    <section class="card">
+      <h2>💳 Compra de Ticket</h2>
 
-    <div class="row">
-      <button id="invOn">Inventory Crash ON</button>
-      <button id="invOff">Inventory Crash OFF</button>
-    </div>
+      <div class="form-group">
+        <label>ID del evento</label>
+        <input id="eventId" value="EVT-1"/>
+      </div>
 
-    <div class="row">
-      <button id="pay20">Payment Latency 20s</button>
-      <button id="pay0">Payment Latency 0s</button>
-    </div>
+      <div class="form-group">
+        <label>Asiento #</label>
+        <input id="seatNumber" type="number" value="1"/>
+      </div>
 
-    <div class="row">
-      <button id="notiOn">Notification DOWN ON</button>
-      <button id="notiOff">Notification DOWN OFF</button>
-    </div>
+      <div class="form-group">
+        <label>Correo</label>
+        <input id="email" value="test@mail.com"/>
+      </div>
 
-    <p class="hint">Tip: Prueba la “Condición de Carrera” abriendo 2 pestañas y comprando el mismo seat #.</p>
-    <pre id="outChaos"></pre>
-  </section>
+      <div class="form-group">
+        <label>Monto ($)</label>
+        <input id="amount" type="number" value="10"/>
+      </div>
+
+      <button class="btn primary" id="btnPurchase">Comprar</button>
+
+      <pre id="outPurchase"></pre>
+    </section>
+
+    <!-- CONSULTA -->
+    <section class="card">
+      <h2>🔍 Consulta de Reserva</h2>
+
+      <div class="form-group">
+        <label>ID de reserva</label>
+        <input id="reservationId" placeholder="UUID"/>
+      </div>
+
+      <button class="btn secondary" id="btnGet">Consultar</button>
+
+      <pre id="outGet"></pre>
+    </section>
+
+    <!-- CHAOS -->
+    <section class="card full">
+      <h2>Simulaciones</h2>
+
+      <div class="chaos-group">
+        <h3>📦 Inventario</h3>
+        <button class="btn danger" id="invOn">Crash ON</button>
+        <button class="btn success" id="invOff">Crash OFF</button>
+      </div>
+
+      <div class="chaos-group">
+        <h3>💸 Pagos</h3>
+        <button class="btn warning" id="pay20">Latency 20s</button>
+        <button class="btn success" id="pay0">Latency 0s</button>
+      </div>
+
+      <div class="chaos-group">
+        <h3>📧 Notificaciones</h3>
+        <button class="btn danger" id="notiOn">DOWN ON</button>
+        <button class="btn success" id="notiOff">DOWN OFF</button>
+      </div>
+
+      <p class="hint">
+        Abrir dos pestañas y compra el mismo <b>asiento #</b> para probar condición de carrera.
+      </p>
+
+      <pre id="outChaos"></pre>
+    </section>
+
+  </main>
+
+  <footer>
+    <small>Ticketing Lab · Sistemas Distribuidos · Resiliencia</small>
+  </footer>
 
   <script src="app.js"></script>
 </body>
